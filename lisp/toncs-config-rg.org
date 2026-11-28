@@ -7,16 +7,18 @@
 
 #+begin_src emacs-lisp
 (require 'rg)
-(require 'wgrep-ag)
 
 (defun toncs-config-rg-configure ()
   (setq wgrep-auto-save-buffer t)
+  ;; rg.el の JSON 出力解析は、ripgrep が返すバイト位置を文字位置として扱う。
+  ;; 日本語など多バイト文字を含む行でマッチ位置がずれ、args-out-of-range になるため、
+  ;; 従来の（--json を使わない）結果バッファ生成に戻す。
+  (setq rg-use-json-output nil)
   (add-to-list 'rg-command-line-flags "-z")
   (general-def wgrep-mode-map
     "C-c C-c" #'wgrep-finish-edit)
   (general-def rg-mode-map
-    "r" #'wgrep-change-to-wgrep-mode)
-  (add-hook 'rg-mode-hook #'wgrep-ag-setup))
+    "r" #'wgrep-change-to-wgrep-mode))
 #+end_src
 
 #+begin_src emacs-lisp :comments no
